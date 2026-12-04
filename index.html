@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zenvo — KIST Official Beverage Store</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f4f6fa; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Top Utility Bar -->
+  <div class="bg-blue-900 text-blue-100 text-xs">
+    <div class="max-w-7xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-4 shrink-0">
+        <button type="button" data-modal="app" class="hover:text-white transition whitespace-nowrap">Save More on App</button>
+        <button type="button" data-modal="seller" class="hover:text-white transition whitespace-nowrap hidden sm:inline">Sell on Zenvo</button>
+        <button type="button" data-modal="help" class="hover:text-white transition whitespace-nowrap">Help &amp; Support</button>
+      </div>
+      <div class="flex items-center gap-4 shrink-0">
+        <button type="button" data-modal="track" class="hover:text-white transition whitespace-nowrap">Track My Order</button>
+        <button type="button" id="accountBtn" data-modal="auth" class="hover:text-white font-medium transition whitespace-nowrap">Login / Sign Up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Header (Zenvo Blue) -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-blue-700 via-blue-600 to-blue-700 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap md:flex-nowrap items-center justify-between gap-3">
+      <button type="button" id="logoResetBtn" class="flex items-center gap-2.5 text-left group shrink-0">
+     <div class="w-10 h-10 rounded-lg bg-white p-1.5 shadow-sm flex items-center justify-center group-hover:scale-105 transition">
+  <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+    <path d="M22 18c0-5.5 4.5-10 10-10s10 4.5 10 10" fill="none" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>
+    <path d="M16 20h32l-4 6H26l18 22H16l4-6h18L16 20z" fill="#1D4ED8"/>
+  </svg>
+</div>
+        <div>
+          <div class="text-xl font-extrabold tracking-tight leading-none">Zenvo</div>
+          <div class="text-[10px] text-blue-100 font-medium tracking-wide uppercase">KIST Official Store</div>
+        </div>
+      </button>
+
+      <form id="searchForm" class="order-3 md:order-2 w-full md:flex-1 md:max-w-2xl flex items-center bg-white rounded-md overflow-hidden shadow-sm">
+        <input type="text" id="searchInput" placeholder="Search in Zenvo (e.g. Mango Nectar, Ride, Cordial, Sparkling)..." class="w-full px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none" />
+        <button type="button" id="clearSearchBtn" class="hidden px-2 text-slate-400 hover:text-slate-600" aria-label="Clear search">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <button type="submit" class="bg-blue-500 hover:bg-blue-800 text-white px-4 py-2 transition flex items-center justify-center" aria-label="Search">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <div class="order-2 md:order-3 flex items-center gap-2 shrink-0">
+        <button type="button" id="openCartBtn" class="relative flex items-center gap-2 bg-blue-800/70 hover:bg-blue-800 px-3.5 py-2 rounded-md transition">
+          <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          <span class="hidden sm:inline text-sm font-semibold">Cart</span>
+          <span id="cartBadge" class="bg-sky-400 text-blue-950 text-xs font-extrabold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-4 space-y-6">
+    <!-- Hero Section -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <aside class="hidden lg:block lg:col-span-3 bg-white rounded-lg shadow-sm border border-slate-200/80 py-2">
+        <div class="px-4 py-2 text-xs font-bold uppercase tracking-wider text-blue-700 border-b border-slate-100">KIST Beverage Categories</div>
+        <ul id="sidebarCategoryList" class="divide-y divide-slate-50 text-sm"></ul>
+      </aside>
+
+      <div class="lg:col-span-9 relative rounded-lg overflow-hidden shadow-sm bg-blue-900 min-h-[220px] sm:min-h-[280px] flex items-center">
+        <div id="heroSlides" class="w-full h-full"></div>
+        <button type="button" id="prevSlideBtn" class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition" aria-label="Previous slide">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <button type="button" id="nextSlideBtn" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition" aria-label="Next slide">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+        <div id="heroDots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <section class="bg-white rounded-lg shadow-sm border border-slate-200/80 px-4 py-3 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2.5 text-slate-700">
+        <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+        <span><strong>100% Authentic</strong> Cargills KIST</span>
+      </div>
+      <div class="flex items-center gap-2.5 text-slate-700">
+        <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i data-lucide="truck" class="w-4 h-4"></i></span>
+        <span><strong>Free Delivery</strong> over Rs. 2,500</span>
+      </div>
+      <div class="flex items-center gap-2.5 text-slate-700">
+        <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i data-lucide="zap" class="w-4 h-4"></i></span>
+        <span><strong>Flash Deals</strong> Daily Discounts</span>
+      </div>
+      <div class="flex items-center gap-2.5 text-slate-700">
+        <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i data-lucide="tag" class="w-4 h-4"></i></span>
+        <span>Use Code <strong>ZENVO10</strong> (10% Off)</span>
+      </div>
+    </section>
+
+    <!-- Flash Sale -->
+    <section class="bg-white rounded-lg shadow-sm border border-slate-200/80 overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="text-blue-600"><i data-lucide="flame" class="w-5 h-5"></i></span>
+            Flash Sale
+          </h2>
+          <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded">On Sale Now</span>
+          <div class="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+            <span>Ending in</span>
+            <span id="countdownTimer" class="bg-blue-700 text-white font-mono font-bold px-2 py-0.5 rounded">04:59:59</span>
+          </div>
+        </div>
+        <button type="button" id="flashShopAllBtn" class="text-xs sm:text-sm font-semibold text-blue-600 hover:text-blue-800 border border-blue-600 px-3 py-1 rounded transition">SHOP ALL PRODUCTS</button>
+      </div>
+      <div id="flashSaleGrid" class="p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+    </section>
+
+    <!-- Categories -->
+    <section class="bg-white rounded-lg shadow-sm border border-slate-200/80 p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold text-slate-800">Categories</h2>
+        <button type="button" id="resetCategoryBtn" class="text-xs font-semibold text-blue-600 hover:underline">Show All</button>
+      </div>
+      <div id="categoryCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
+    </section>
+
+    <!-- Just For You -->
+    <section id="catalogSection" class="space-y-3">
+      <div class="bg-white rounded-lg shadow-sm border border-slate-200/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h2 class="text-lg font-bold text-slate-800">Just For You</h2>
+          <span id="activeFilterBadge" class="text-xs font-semibold bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full">All KIST Drinks (22)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="sortSelect" class="text-xs text-slate-500 font-medium">Sort by:</label>
+          <select id="sortSelect" class="text-xs sm:text-sm border border-slate-300 rounded-md px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="featured">Recommended</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+
+      <div id="emptyState" class="hidden bg-white rounded-lg border border-slate-200 p-10 text-center space-y-3">
+        <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 mx-auto flex items-center justify-center"><i data-lucide="search-x" class="w-6 h-6"></i></div>
+        <h3 class="text-base font-bold text-slate-800">No KIST drinks matched your search</h3>
+        <p class="text-sm text-slate-500">Try clearing your search or selecting another beverage category.</p>
+        <button type="button" id="emptyResetBtn" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-md transition">Reset Filters</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12 bg-slate-900 text-slate-300 text-sm">
+    <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div>
+        <h3 class="text-white font-bold mb-3">Customer Care</h3>
+        <ul class="space-y-1.5 text-xs">
+          <li><button type="button" data-modal="help" class="hover:text-sky-400 transition">Help Center</button></li>
+          <li><button type="button" data-modal="track" class="hover:text-sky-400 transition">How to Buy</button></li>
+          <li><button type="button" data-modal="help" class="hover:text-sky-400 transition">Returns &amp; Refunds</button></li>
+          <li><button type="button" data-modal="help" class="hover:text-sky-400 transition">Contact Zenvo</button></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-white font-bold mb-3">Zenvo</h3>
+        <ul class="space-y-1.5 text-xs">
+          <li><button type="button" data-modal="seller" class="hover:text-sky-400 transition">About Zenvo</button></li>
+          <li><button type="button" data-modal="seller" class="hover:text-sky-400 transition">Zenvo Official Stores</button></li>
+          <li><button type="button" data-modal="app" class="hover:text-sky-400 transition">Zenvo Mobile App</button></li>
+          <li><button type="button" data-modal="help" class="hover:text-sky-400 transition">Privacy Policy</button></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-white font-bold mb-3">Payment Methods</h3>
+        <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
+          <span class="bg-slate-800 border border-slate-700 px-2.5 py-1 rounded">Cash on Delivery</span>
+          <span class="bg-slate-800 border border-slate-700 px-2.5 py-1 rounded">VISA</span>
+          <span class="bg-slate-800 border border-slate-700 px-2.5 py-1 rounded">MasterCard</span>
+          <span class="bg-slate-800 border border-slate-700 px-2.5 py-1 rounded">LankaQR</span>
+        </div>
+      </div>
+      <div>
+        <h3 class="text-white font-bold mb-3">Verified Brand</h3>
+        <div class="bg-blue-950/80 border border-blue-800 rounded-lg p-3 text-xs space-y-1">
+          <div class="font-bold text-sky-400">Cargills KIST Beverages</div>
+          <p class="text-slate-400">Official Sri Lankan fruit nectars, 100% juices, sparkling drinks, energy drinks &amp; cordials.</p>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">&copy; 2026 Zenvo Sri Lanka. All rights reserved.</div>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div id="cartOverlay" class="fixed inset-0 z-50 hidden">
+    <div id="cartBackdrop" class="absolute inset-0 bg-black/50"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="px-4 py-3.5 bg-blue-700 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2 font-bold">
+          <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          <span>Your Zenvo Cart (<span id="drawerCartCount">0</span>)</span>
+        </div>
+        <button type="button" id="closeCartBtn" class="p-1 hover:bg-blue-600 rounded" aria-label="Close cart"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="border-t border-slate-200 p-4 bg-slate-50 space-y-3">
+        <form id="promoForm" class="flex gap-2">
+          <input type="text" id="promoInput" placeholder="Promo code (try ZENVO10)" class="flex-1 text-sm border border-slate-300 rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-md transition">Apply</button>
+        </form>
+        <div id="promoMessage" class="text-xs hidden"></div>
+        <div class="space-y-1 text-sm">
+          <div class="flex justify-between text-slate-600"><span>Subtotal</span><span id="cartSubtotal">Rs. 0</span></div>
+          <div class="flex justify-between text-slate-600"><span>Delivery Fee</span><span id="cartDelivery">Rs. 0</span></div>
+          <div id="cartDiscountRow" class="hidden flex justify-between text-emerald-600 font-medium"><span>Promo Discount (10%)</span><span id="cartDiscount">-Rs. 0</span></div>
+          <div class="flex justify-between font-bold text-base text-slate-900 pt-1 border-t border-slate-200"><span>Total</span><span id="cartTotal" class="text-blue-700">Rs. 0</span></div>
+        </div>
+        <button type="button" id="proceedCheckoutBtn" class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold py-2.5 rounded-md transition">PROCEED TO CHECKOUT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Modal -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="productModalBackdrop" class="absolute inset-0 bg-black/55"></div>
+    <div class="relative bg-white rounded-xl max-w-2xl w-full shadow-2xl overflow-hidden grid grid-cols-1 sm:grid-cols-2">
+      <button type="button" id="closeProductModalBtn" class="absolute right-3 top-3 z-10 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center" aria-label="Close modal"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div class="bg-slate-50 p-6 flex items-center justify-center"><img id="modalImg" src="" alt="" class="max-h-64 w-auto object-contain rounded" /></div>
+      <div class="p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <div class="flex items-center gap-2">
+            <span id="modalCategory" class="text-[11px] font-bold uppercase tracking-wide bg-blue-50 text-blue-700 px-2 py-0.5 rounded"></span>
+            <span class="text-[11px] font-semibold bg-sky-100 text-sky-800 px-2 py-0.5 rounded">KIST Official</span>
+          </div>
+          <h3 id="modalTitle" class="text-lg font-bold text-slate-900 leading-snug"></h3>
+          <div id="modalRating" class="text-xs text-amber-500 font-semibold flex items-center gap-1"></div>
+          <div class="pt-1 flex items-baseline gap-2">
+            <span id="modalPrice" class="text-2xl font-extrabold text-blue-700"></span>
+            <span id="modalOldPrice" class="text-sm text-slate-400 line-through"></span>
+          </div>
+          <p id="modalDesc" class="text-xs text-slate-600 leading-relaxed pt-1"></p>
+        </div>
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-semibold text-slate-600">Quantity</span>
+            <div class="flex items-center border border-slate-300 rounded-md">
+              <button type="button" id="modalQtyMinus" class="px-2.5 py-1 text-slate-600 hover:bg-slate-100 font-bold">-</button>
+              <span id="modalQtyValue" class="px-3 py-1 text-sm font-semibold">1</span>
+              <button type="button" id="modalQtyPlus" class="px-2.5 py-1 text-slate-600 hover:bg-slate-100 font-bold">+</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="modalAddToCartBtn" class="bg-sky-500 hover:bg-sky-600 text-white text-sm font-bold py-2.5 rounded-md transition">Add to Cart</button>
+            <button type="button" id="modalBuyNowBtn" class="bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold py-2.5 rounded-md transition">Buy Now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Utility Modal -->
+  <div id="utilityModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="utilityModalBackdrop" class="absolute inset-0 bg-black/55"></div>
+    <div class="relative bg-white rounded-xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-blue-700 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="utilityModalTitle" class="font-bold text-base">Zenvo</h3>
+        <button type="button" id="closeUtilityModalBtn" class="p-1 hover:bg-blue-600 rounded" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="utilityModalBody" class="p-5 text-sm text-slate-700 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400"></i>
+    <span id="toastText">Added to cart</span>
+  </div>
+
+  <script>
+    const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="16" fill="#EFF6FF"/><circle cx="120" cy="100" r="44" fill="#DBEAFE"/><text x="120" y="108" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="#1D4ED8" text-anchor="middle">KIST</text><text x="120" y="175" font-family="Arial,sans-serif" font-size="13" font-weight="bold" fill="#1E3A8A" text-anchor="middle">Zenvo Beverage</text></svg>`
+    );
+
+    window.handleImgError = function (img) {
+      img.onerror = null;
+      img.src = FALLBACK_SVG;
+    };
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    const CATEGORIES = [
+      { id: "all", name: "All Drinks", icon: "layout-grid" },
+      { id: "nectar", name: "Fruit Nectars", icon: "cup-soda" },
+      { id: "juice", name: "100% Juices", icon: "apple" },
+      { id: "aloe", name: "Aloe & Punch", icon: "sparkles" },
+      { id: "sparkling", name: "Sparkling & Kizz", icon: "glass-water" },
+      { id: "energy", name: "RIDE Energy", icon: "zap" },
+      { id: "kids", name: "FunB Kids", icon: "smile" },
+      { id: "cordial", name: "Cordials & Syrups", icon: "wine" }
+    ];
+
+    const PRODUCTS = [
+      { id: "kist-mango-nectar-1l", name: "KIST Funfruit Mango Nectar 1L", category: "nectar", size: "1000ml", price: 550, oldPrice: 620, rating: 4.9, sold: 420, flash: true, img: "https://spar2u.lk/cdn/shop/files/3000233-01.jpg?v=1748382624", desc: "Made with ripe Sri Lankan mango pulp. Non-carbonated, refreshing fruit nectar for the whole family." },
+      { id: "kist-orange-nectar-1l", name: "KIST Orange Nectar 1L", category: "nectar", size: "1000ml", price: 550, oldPrice: 600, rating: 4.8, sold: 315, flash: false, img: "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/100092--01--1556127927.jpeg", desc: "Classic zesty orange nectar crafted for everyday refreshment and chilled serving." },
+      { id: "kist-woodapple-nectar-1l", name: "KIST Funfruit Woodapple Nectar 1L", category: "nectar", size: "1000ml", price: 550, oldPrice: 620, rating: 4.9, sold: 280, flash: true, img: "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/600-600/100094--01--1556127927.jpeg", desc: "Authentic local woodapple flavor blended into a smooth, ready-to-drink nectar." },
+      { id: "kist-mixed-fruit-nectar-200ml", name: "KIST Funfruit Mixed Fruit Nectar 200ml", category: "nectar", size: "200ml", price: 140, oldPrice: null, rating: 4.7, sold: 510, flash: false, img: "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/600-600/100087--01--1556127926.jpeg", desc: "Convenient 200ml on-the-go bottle packed with tropical mixed fruit goodness." },
+      { id: "kist-apple-nectar-1l", name: "KIST Funfruit Apple Nectar 1L", category: "nectar", size: "1000ml", price: 550, oldPrice: 570, rating: 4.8, sold: 195, flash: false, img: "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/600-600/100095--1--1560486620.jpeg", desc: "Crisp red apple nectar with balanced sweetness, great chilled over ice." },
+      { id: "kist-guava-nectar-1l", name: "KIST Guava Nectar 1L", category: "nectar", size: "1000ml", price: 550, oldPrice: null, rating: 4.8, sold: 164, flash: false, img: "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/100097--01--1556127927.jpeg", desc: "Rich pink guava pulp nectar with a tropical aroma and smooth finish." },
+      { id: "kist-passion-nectar-1l", name: "KIST Passion Fruit Nectar 1L", category: "nectar", size: "1000ml", price: 550, oldPrice: null, rating: 4.7, sold: 142, flash: false, img: "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/600-600/100093--1--1560486620.jpeg", desc: "Tangy Sri Lankan passion fruit nectar, ideal for meals and gatherings." },
+      { id: "kist-lemon-mint-nectar-200ml", name: "KIST Funfruit Lemon & Mint Nectar 200ml", category: "nectar", size: "200ml", price: 140, oldPrice: null, rating: 4.6, sold: 230, flash: false, img: "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/600-600/100090--1--1557137065.jpeg", desc: "Cooling blend of tangy lemon and fresh mint in a handy 200ml bottle." },
+      { id: "kist-absolute-apple-1l", name: "KIST Absolute Apple Juice 1L (100% Natural)", category: "juice", size: "1000ml Tetra", price: 1100, oldPrice: 1250, rating: 4.9, sold: 185, flash: true, img: "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/600-600/119205--01--1631289147.jpeg", desc: "100% fruit content with no added sugar, preservatives, colors, or flavors." },
+      { id: "kist-aloe-vera-1l", name: "KIST Aloe Vera Drink 1L", category: "aloe", size: "1000ml", price: 550, oldPrice: null, rating: 4.8, sold: 210, flash: false, img: "https://i0.wp.com/onlinekade.lk/wp-content/uploads/Kist-Aloevera-Drink-1L.webp", desc: "Soothing beverage with real aloe vera gel pieces for a crisp, light taste." },
+      { id: "kist-fruitee-punch-orange-200ml", name: "KIST Fruitee Punch with Orange Sacs 200ml", category: "aloe", size: "200ml Glass", price: 140, oldPrice: null, rating: 4.7, sold: 175, flash: false, img: "https://i0.wp.com/onlinekade.lk/wp-content/uploads/2022/09/Untitled-design-47.jpg", desc: "Refreshing orange drink packed with real juicy orange sacs in a glass bottle." },
+      { id: "kist-sparkling-green-apple-250ml", name: "KIST Sparkling Green Apple 250ml", category: "sparkling", size: "250ml Can", price: 180, oldPrice: null, rating: 4.8, sold: 340, flash: false, img: "https://qbic.lk/_next/image?url=https%3A%2F%2Fcdn.greencloudpos.com%2Fqbic.lk%2Fproduct%2Fgreen-apple-sparkling-250ml-kist-1755168818240.png%3Fwidth%3D1200&w=1080&q=75", desc: "Fizzy green apple flavored sparkling drink in a sleek 250ml chilled can." },
+      { id: "kist-sparkling-orange-250ml", name: "KIST Sparkling Orange 250ml", category: "sparkling", size: "250ml Can", price: 180, oldPrice: null, rating: 4.7, sold: 260, flash: false, img: "https://52.bpos.cloud/mrdeal/images/product/KIST_SPARKLING_ORANGE_FLAVOURED_DRINK_250ML122914-img.jpg", desc: "Lightly carbonated sparkling orange drink with bright citrus fizz." },
+      { id: "kist-sparkling-strawberry-250ml", name: "KIST Sparkling Strawberry 250ml", category: "sparkling", size: "250ml Can", price: 180, oldPrice: null, rating: 4.8, sold: 290, flash: false, img: "https://www.qbic.lk/_next/image?url=https%3A%2F%2Fcdn.greencloudpos.com%2Fqbic.lk%2Fproduct%2Fstrawberry-sparkling-drink-250ml-kist-1755161148995.png%3Fwidth%3D1200&w=1080&q=75", desc: "Sweet strawberry fizz in a convenient 250ml can, best served ice-cold." },
+      { id: "kist-kizz-ginger-beer-250ml", name: "KIST Kizz Ginger Beer 250ml", category: "sparkling", size: "250ml Can", price: 180, oldPrice: null, rating: 4.8, sold: 310, flash: false, img: "https://i0.wp.com/onlinekade.lk/wp-content/uploads/2021/12/4792143282318-1.jpg", desc: "Sparkling ginger beer crafted with natural ginger extract for a bold kick." },
+      { id: "kist-ride-classic-250ml", name: "KIST RIDE Classic Energy Drink 250ml", category: "energy", size: "250ml Can", price: 350, oldPrice: 390, rating: 4.9, sold: 480, flash: true, img: "https://i0.wp.com/onlinekade.lk/wp-content/uploads/WhatsApp-Image-2025-04-04-at-12.43.55_843a01fa.webp", desc: "Formulated caffeinated energy drink to power through busy workdays and workouts." },
+      { id: "kist-ride-sugar-free-250ml", name: "KIST RIDE Sugar Free Energy Drink 250ml", category: "energy", size: "250ml Can", price: 350, oldPrice: null, rating: 4.7, sold: 215, flash: false, img: "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/600-600/125618--01--1763103146.jpeg", desc: "Zero-sugar caffeinated boost with crisp flavor and full energy kick." },
+      { id: "kist-funb-mixed-fruit-180ml", name: "KIST FunB Mixed Fruit Drink 180ml", category: "kids", size: "180ml Tetra", price: 120, oldPrice: null, rating: 4.8, sold: 530, flash: false, img: "https://onlinekade.lk/wp-content/uploads/2023/03/4792143250119-1.jpg", desc: "No preservatives, school-pack friendly 180ml mixed fruit drink for kids." },
+      { id: "kist-mixed-fruit-cordial-750ml", name: "KIST Mixed Fruit Cordial 750ml", category: "cordial", size: "750ml", price: 900, oldPrice: 990, rating: 4.9, sold: 365, flash: true, img: "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/100084--01--1556127926.jpeg", desc: "Concentrated Sri Lankan mixed fruit cordial—dilute with chilled water for parties & family." },
+      { id: "kist-nelli-cordial-750ml", name: "KIST Nelli Cordial 750ml", category: "cordial", size: "750ml", price: 900, oldPrice: null, rating: 4.8, sold: 240, flash: false, img: "https://fricomart.com/wp-content/uploads/2024/05/Kist-Nelli-Cordial-750ml.jpg", desc: "Traditional Sri Lankan nelli (gooseberry) cordial—cooling, sweet, and tangy." },
+      { id: "kist-quick-orange-squash-330ml", name: "KIST Quick Orange Squash Concentrate 330ml", category: "cordial", size: "330ml", price: 600, oldPrice: null, rating: 4.7, sold: 155, flash: false, img: "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/600-600/124058--01--1737087722.jpeg", desc: "High-strength orange squash concentrate—makes up to 16 refreshing glasses." },
+      { id: "kist-sherbet-syrup-750ml", name: "KIST Rose Flavoured Sherbet Syrup 750ml", category: "cordial", size: "750ml", price: 900, oldPrice: null, rating: 4.8, sold: 270, flash: false, img: "https://onlinekade.lk/wp-content/uploads/2021/11/4792143020811-1.jpg", desc: "Classic fragrant rose sherbet syrup—perfect for faluda, chilled milk, or iced water." }
+    ];
+
+    const HERO_SLIDES = [
+      { badge: "ZENVO x KIST OFFICIAL", title: "Fresh Sri Lankan Fruit Nectars & Juices", subtitle: "Shop Mango, Woodapple, Absolute 100% Apple, and Sparkling cans delivered chilled.", cta: "Shop Nectars", category: "nectar", gradient: "from-blue-800 via-blue-600 to-sky-500" },
+      { badge: "FLASH SALE LIVE", title: "Up to 15% Off KIST Favorites", subtitle: "Grab RIDE Energy, Absolute 1L Tetra, and 750ml Cordials at special Zenvo prices.", cta: "View Flash Deals", category: "all", gradient: "from-indigo-900 via-blue-700 to-cyan-600" },
+      { badge: "PARTY & FAMILY PACKS", title: "Cordials, Quick Squash & Sherbet", subtitle: "Mix dozens of glasses with KIST Mixed Fruit, Nelli Cordial & Rose Sherbet.", cta: "Explore Cordials", category: "cordial", gradient: "from-blue-900 via-sky-700 to-blue-500" }
+    ];
+
+    let state = { activeCategory: "all", searchQuery: "", sortBy: "featured", heroIndex: 0, cart: [], promoApplied: false, user: null, modalProductId: null, modalQty: 1 };
+
+    try {
+      const savedCart = localStorage.getItem("zenvo_kist_cart");
+      if (savedCart) state.cart = JSON.parse(savedCart);
+    } catch (e) {}
+
+    function saveCart() {
+      try { localStorage.setItem("zenvo_kist_cart", JSON.stringify(state.cart)); } catch (e) {}
+    }
+
+    function formatRs(num) { return "Rs. " + Number(num).toLocaleString("en-LK"); }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2200);
+    }
+
+    function renderHero() {
+      const slidesEl = document.getElementById("heroSlides");
+      const dotsEl = document.getElementById("heroDots");
+      const slide = HERO_SLIDES[state.heroIndex];
+      slidesEl.innerHTML = `
+        <div class="w-full h-full min-h-[220px] sm:min-h-[280px] bg-gradient-to-r ${slide.gradient} px-12 sm:px-14 py-8 flex flex-col justify-center text-white">
+          <span class="inline-block w-fit bg-white/20 backdrop-blur text-white text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full mb-3">${slide.badge}</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold max-w-lg leading-tight mb-2">${slide.title}</h1>
+          <p class="text-xs sm:text-sm text-blue-100 max-w-md mb-5">${slide.subtitle}</p>
+          <button type="button" id="heroCtaBtn" class="w-fit bg-white text-blue-700 hover:bg-blue-50 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-md shadow transition">${slide.cta} &rarr;</button>
+        </div>`;
+      document.getElementById("heroCtaBtn").addEventListener("click", () => setCategory(slide.category, true));
+      dotsEl.innerHTML = HERO_SLIDES.map((_, idx) => `<button type="button" data-slide="${idx}" class="w-2.5 h-2.5 rounded-full transition ${idx === state.heroIndex ? "bg-white scale-110" : "bg-white/40 hover:bg-white/70"}" aria-label="Slide ${idx + 1}"></button>`).join("");
+      dotsEl.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => { state.heroIndex = Number(btn.dataset.slide); renderHero(); }));
+    }
+
+    function renderCategories() {
+      const sidebar = document.getElementById("sidebarCategoryList");
+      const grid = document.getElementById("categoryCardsGrid");
+      sidebar.innerHTML = CATEGORIES.filter(c => c.id !== "all").map(cat => {
+        const active = state.activeCategory === cat.id;
+        return `<li><button type="button" data-cat="${cat.id}" class="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-blue-50 hover:text-blue-700 transition ${active ? "bg-blue-50 text-blue-700 font-semibold" : "text-slate-700"}"><span class="flex items-center gap-2.5"><i data-lucide="${cat.icon}" class="w-4 h-4 text-blue-600"></i><span>${cat.name}</span></span><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i></button></li>`;
+      }).join("");
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const count = cat.id === "all" ? PRODUCTS.length : PRODUCTS.filter(p => p.category === cat.id).length;
+        const active = state.activeCategory === cat.id;
+        return `<button type="button" data-cat="${cat.id}" class="p-3 rounded-lg border text-center flex flex-col items-center justify-center gap-1.5 transition ${active ? "border-blue-600 bg-blue-50 text-blue-700 shadow-sm" : "border-slate-200 hover:border-blue-400 hover:bg-slate-50 text-slate-700"}"><div class="w-9 h-9 rounded-full ${active ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-600"} flex items-center justify-center"><i data-lucide="${cat.icon}" class="w-4 h-4"></i></div><div class="text-xs font-semibold leading-tight">${cat.name}</div><div class="text-[10px] text-slate-400">${count} items</div></button>`;
+      }).join("");
+      sidebar.querySelectorAll("button[data-cat]").forEach(btn => btn.addEventListener("click", () => setCategory(btn.dataset.cat, true)));
+      grid.querySelectorAll("button[data-cat]").forEach(btn => btn.addEventListener("click", () => setCategory(btn.dataset.cat, false)));
+    }
+
+    function setCategory(catId, scrollToCatalog) {
+      state.activeCategory = catId;
+      renderCategories();
+      renderProducts();
+      if (scrollToCatalog) document.getElementById("catalogSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function createProductCardHTML(product) {
+      const discount = product.oldPrice ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100) : 0;
+      return `
+        <div class="bg-white rounded-lg border border-slate-200/90 hover:border-blue-400 hover:shadow-md transition flex flex-col overflow-hidden group">
+          <button type="button" data-open-product="${product.id}" class="relative bg-slate-50 p-3 h-44 flex items-center justify-center overflow-hidden text-left">
+            ${discount > 0 ? `<span class="absolute top-2 left-2 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">-${discount}%</span>` : ""}
+            <span class="absolute top-2 right-2 bg-white/90 text-slate-600 text-[10px] font-semibold px-1.5 py-0.5 rounded border border-slate-200">${product.size}</span>
+            <img src="${product.img}" alt="${product.name}" loading="lazy" onerror="handleImgError(this)" class="max-h-36 w-auto object-contain group-hover:scale-105 transition duration-300" />
+          </button>
+          <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+            <div>
+              <button type="button" data-open-product="${product.id}" class="text-left text-xs sm:text-sm font-medium text-slate-800 hover:text-blue-700 line-clamp-2 leading-snug">${product.name}</button>
+              <div class="mt-1.5 flex items-baseline gap-1.5 flex-wrap">
+                <span class="text-sm sm:text-base font-extrabold text-blue-700">${formatRs(product.price)}</span>
+                ${product.oldPrice ? `<span class="text-[11px] text-slate-400 line-through">${formatRs(product.oldPrice)}</span>` : ""}
+              </div>
+              <div class="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
+                <span class="text-amber-500 font-bold">&#9733; ${product.rating}</span>
+                <span>(${product.sold} sold)</span>
+              </div>
+            </div>
+            <button type="button" data-add-cart="${product.id}" class="w-full mt-1 bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-xs font-bold py-1.5 rounded transition">Add to Cart</button>
+          </div>
+        </div>`;
+    }
+
+    function attachProductListeners(root) {
+      root.querySelectorAll("button[data-open-product]").forEach(btn => btn.addEventListener("click", () => openProductModal(btn.dataset.openProduct)));
+      root.querySelectorAll("button[data-add-cart]").forEach(btn => btn.addEventListener("click", () => addToCart(btn.dataset.addCart, 1)));
+    }
+
+    function renderFlashSale() {
+      const container = document.getElementById("flashSaleGrid");
+      container.innerHTML = PRODUCTS.filter(p => p.flash).map(createProductCardHTML).join("");
+      attachProductListeners(container);
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const empty = document.getElementById("emptyState");
+      const badge = document.getElementById("activeFilterBadge");
+      const q = state.searchQuery.trim().toLowerCase();
+      let filtered = PRODUCTS.filter(p => (state.activeCategory === "all" || p.category === state.activeCategory) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.size.toLowerCase().includes(q)));
+      if (state.sortBy === "price-asc") filtered.sort((a, b) => a.price - b.price);
+      else if (state.sortBy === "price-desc") filtered.sort((a, b) => b.price - a.price);
+      else if (state.sortBy === "rating") filtered.sort((a, b) => b.rating - a.rating);
+      const catObj = CATEGORIES.find(c => c.id === state.activeCategory);
+      badge.textContent = `${catObj ? catObj.name : "All Drinks"} (${filtered.length})`;
+      if (filtered.length === 0) { grid.innerHTML = ""; empty.classList.remove("hidden"); }
+      else { empty.classList.add("hidden"); grid.innerHTML = filtered.map(createProductCardHTML).join(""); attachProductListeners(grid); }
+      refreshIcons();
+    }
+
+    function addToCart(productId, qty) {
+      const existing = state.cart.find(item => item.id === productId);
+      if (existing) existing.qty += qty; else state.cart.push({ id: productId, qty });
+      saveCart(); renderCart();
+      const prod = PRODUCTS.find(p => p.id === productId);
+      showToast(`Added "${prod.name}" to cart`);
+    }
+
+    function updateCartQty(productId, delta) {
+      const item = state.cart.find(i => i.id === productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) state.cart = state.cart.filter(i => i.id !== productId);
+      saveCart(); renderCart();
+    }
+
+    function renderCart() {
+      const totalItems = state.cart.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById("cartBadge").textContent = totalItems;
+      document.getElementById("drawerCartCount").textContent = totalItems;
+      const container = document.getElementById("cartItemsContainer");
+      const checkoutBtn = document.getElementById("proceedCheckoutBtn");
+      if (state.cart.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 space-y-3"><div class="w-14 h-14 rounded-full bg-blue-50 text-blue-500 mx-auto flex items-center justify-center"><i data-lucide="shopping-bag" class="w-7 h-7"></i></div><div class="font-bold text-slate-700">Your Zenvo cart is empty</div><p class="text-xs text-slate-500">Add refreshing KIST nectars, juices, or cordials to get started.</p></div>`;
+        checkoutBtn.disabled = true;
+      } else {
+        checkoutBtn.disabled = false;
+        container.innerHTML = state.cart.map(item => {
+          const prod = PRODUCTS.find(p => p.id === item.id);
+          if (!prod) return "";
+          return `<div class="flex gap-3 p-2.5 bg-white border border-slate-200 rounded-lg items-center"><img src="${prod.img}" alt="${prod.name}" onerror="handleImgError(this)" class="w-14 h-14 object-contain bg-slate-50 rounded p-1 shrink-0" /><div class="flex-1 min-w-0"><div class="text-xs font-semibold text-slate-800 truncate">${prod.name}</div><div class="text-xs font-bold text-blue-700 mt-0.5">${formatRs(prod.price)}</div><div class="mt-1.5 flex items-center gap-2"><div class="inline-flex items-center border border-slate-300 rounded"><button type="button" data-cart-minus="${prod.id}" class="px-2 py-0.5 text-xs font-bold hover:bg-slate-100">-</button><span class="px-2 text-xs font-semibold">${item.qty}</span><button type="button" data-cart-plus="${prod.id}" class="px-2 py-0.5 text-xs font-bold hover:bg-slate-100">+</button></div><button type="button" data-cart-remove="${prod.id}" class="text-[11px] text-rose-500 hover:underline ml-auto">Remove</button></div></div></div>`;
+        }).join("");
+        container.querySelectorAll("button[data-cart-minus]").forEach(btn => btn.addEventListener("click", () => updateCartQty(btn.dataset.cartMinus, -1)));
+        container.querySelectorAll("button[data-cart-plus]").forEach(btn => btn.addEventListener("click", () => updateCartQty(btn.dataset.cartPlus, 1)));
+        container.querySelectorAll("button[data-cart-remove]").forEach(btn => btn.addEventListener("click", () => { state.cart = state.cart.filter(i => i.id !== btn.dataset.cartRemove); saveCart(); renderCart(); }));
+      }
+      const subtotal = state.cart.reduce((sum, item) => { const prod = PRODUCTS.find(p => p.id === item.id); return sum + (prod ? prod.price * item.qty : 0); }, 0);
+      const delivery = subtotal === 0 || subtotal >= 2500 ? 0 : 250;
+      const discount = state.promoApplied ? Math.round(subtotal * 0.1) : 0;
+      document.getElementById("cartSubtotal").textContent = formatRs(subtotal);
+      document.getElementById("cartDelivery").textContent = subtotal === 0 ? "Rs. 0" : (delivery === 0 ? "FREE" : formatRs(delivery));
+      const discRow = document.getElementById("cartDiscountRow");
+      if (state.promoApplied && subtotal > 0) { discRow.classList.remove("hidden"); document.getElementById("cartDiscount").textContent = "-" + formatRs(discount); } else { discRow.classList.add("hidden"); }
+      document.getElementById("cartTotal").textContent = formatRs(subtotal + delivery - discount);
+      refreshIcons();
+    }
+
+    function openProductModal(productId) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+      state.modalProductId = productId; state.modalQty = 1;
+      const catObj = CATEGORIES.find(c => c.id === prod.category);
+      const modalImg = document.getElementById("modalImg");
+      modalImg.src = prod.img; modalImg.alt = prod.name; modalImg.onerror = function () { handleImgError(this); };
+      document.getElementById("modalCategory").textContent = catObj ? catObj.name : "Beverage";
+      document.getElementById("modalTitle").textContent = prod.name;
+      document.getElementById("modalRating").innerHTML = `&#9733; ${prod.rating} <span class="text-slate-400 font-normal">(${prod.sold} sold)</span>`;
+      document.getElementById("modalPrice").textContent = formatRs(prod.price);
+      document.getElementById("modalOldPrice").textContent = prod.oldPrice ? formatRs(prod.oldPrice) : "";
+      document.getElementById("modalDesc").textContent = prod.desc;
+      document.getElementById("modalQtyValue").textContent = "1";
+      const modal = document.getElementById("productModal");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById("productModal");
+      modal.classList.add("hidden"); modal.classList.remove("flex");
+    }
+
+    function openUtilityModal(type) {
+      const titleEl = document.getElementById("utilityModalTitle");
+      const bodyEl = document.getElementById("utilityModalBody");
+      if (type === "auth") {
+        titleEl.textContent = state.user ? "Zenvo Account" : "Login / Sign Up to Zenvo";
+        if (state.user) {
+          bodyEl.innerHTML = `<p>Signed in as <strong>${state.user}</strong>.</p><button type="button" id="logoutBtn" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-md">Logout</button>`;
+          document.getElementById("logoutBtn").addEventListener("click", () => { state.user = null; document.getElementById("accountBtn").textContent = "Login / Sign Up"; closeUtilityModal(); showToast("Logged out of Zenvo"); });
+        } else {
+          bodyEl.innerHTML = `<form id="authForm" class="space-y-3"><div><label class="block text-xs font-semibold mb-1">Full Name or Email</label><input type="text" id="authNameInput" required placeholder="e.g. Kasun Perera" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" /></div><button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-md">Continue to Zenvo</button></form>`;
+          document.getElementById("authForm").addEventListener("submit", (e) => { e.preventDefault(); const val = document.getElementById("authNameInput").value.trim(); if (!val) return; state.user = val; document.getElementById("accountBtn").textContent = "Hi, " + val; closeUtilityModal(); showToast("Welcome to Zenvo, " + val); });
+        }
+      } else if (type === "checkout") {
+        titleEl.textContent = "Zenvo Express Checkout";
+        const subtotal = state.cart.reduce((s, i) => { const p = PRODUCTS.find(x => x.id === i.id); return s + (p ? p.price * i.qty : 0); }, 0);
+        const total = subtotal + (subtotal >= 2500 ? 0 : 250) - (state.promoApplied ? Math.round(subtotal * 0.1) : 0);
+        bodyEl.innerHTML = `<form id="checkoutForm" class="space-y-3"><div class="bg-blue-50 border border-blue-200 rounded-lg p-3 flex justify-between items-center"><span class="text-xs font-semibold text-blue-900">Order Total</span><span class="text-lg font-extrabold text-blue-700">${formatRs(total)}</span></div><div><label class="block text-xs font-semibold mb-1">Delivery Name</label><input type="text" required value="${state.user || ""}" placeholder="Your Name" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" /></div><div><label class="block text-xs font-semibold mb-1">Delivery Address (Sri Lanka)</label><input type="text" required placeholder="No. 45, Main Street, Colombo" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" /></div><div><label class="block text-xs font-semibold mb-1">Phone Number</label><input type="tel" required placeholder="077 123 4567" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" /></div><button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-md transition">Place Order (${formatRs(total)})</button></form>`;
+        document.getElementById("checkoutForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const orderNum = "ZNV-" + Math.floor(100000 + Math.random() * 900000);
+          state.cart = []; state.promoApplied = false; saveCart(); renderCart();
+          bodyEl.innerHTML = `<div class="text-center py-4 space-y-3"><div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center"><i data-lucide="check" class="w-6 h-6"></i></div><h4 class="text-base font-bold text-slate-900">Order Confirmed!</h4><p class="text-xs text-slate-600">Your Zenvo order <strong>${orderNum}</strong> for KIST beverages has been placed.</p><button type="button" id="doneOrderBtn" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-5 py-2 rounded-md">Continue Shopping</button></div>`;
+          refreshIcons();
+          document.getElementById("doneOrderBtn").addEventListener("click", closeUtilityModal);
+        });
+      } else {
+        const infoMap = {
+          app: { title: "Save More on the Zenvo App", html: "<p>Get app-exclusive KIST beverage bundles, flash alerts, and free delivery vouchers on Zenvo Mobile.</p>" },
+          seller: { title: "Sell on Zenvo", html: "<p>Partner with Zenvo Sri Lanka to reach thousands of customers islandwide with fast logistics and zero setup fees.</p>" },
+          help: { title: "Zenvo Help & Support", html: "<p>Need help with an order? Contact Zenvo Care 24/7 via Live Chat or call 011-234-5678.</p>" },
+          track: { title: "Track Your Zenvo Order", html: "<p>Enter your Zenvo Order ID (e.g. ZNV-123456) after checkout to view real-time dispatch updates.</p>" }
+        };
+        const data = infoMap[type] || infoMap.help;
+        titleEl.textContent = data.title; bodyEl.innerHTML = data.html;
+      }
+      const modal = document.getElementById("utilityModal");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+      refreshIcons();
+    }
+
+    function closeUtilityModal() {
+      const modal = document.getElementById("utilityModal");
+      modal.classList.add("hidden"); modal.classList.remove("flex");
+    }
+
+    function startCountdown() {
+      let seconds = 4 * 3600 + 59 * 60 + 59;
+      const el = document.getElementById("countdownTimer");
+      setInterval(() => {
+        if (seconds <= 0) seconds = 5 * 3600;
+        seconds--;
+        const h = String(Math.floor(seconds / 3600)).padStart(2, "0");
+        const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+        const s = String(seconds % 60).padStart(2, "0");
+        el.textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+
+    function initApp() {
+      try {
+        renderHero();
+        renderCategories();
+        renderFlashSale();
+        renderProducts();
+        renderCart();
+        startCountdown();
+
+        document.getElementById("prevSlideBtn").addEventListener("click", () => { state.heroIndex = (state.heroIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length; renderHero(); });
+        document.getElementById("nextSlideBtn").addEventListener("click", () => { state.heroIndex = (state.heroIndex + 1) % HERO_SLIDES.length; renderHero(); });
+
+        const searchInput = document.getElementById("searchInput");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+        document.getElementById("searchForm").addEventListener("submit", (e) => { e.preventDefault(); state.searchQuery = searchInput.value; renderProducts(); document.getElementById("catalogSection").scrollIntoView({ behavior: "smooth" }); });
+        searchInput.addEventListener("input", () => { state.searchQuery = searchInput.value; clearSearchBtn.classList.toggle("hidden", !searchInput.value); renderProducts(); });
+        clearSearchBtn.addEventListener("click", () => { searchInput.value = ""; state.searchQuery = ""; clearSearchBtn.classList.add("hidden"); renderProducts(); });
+
+        document.getElementById("sortSelect").addEventListener("change", (e) => { state.sortBy = e.target.value; renderProducts(); });
+        document.getElementById("logoResetBtn").addEventListener("click", () => { searchInput.value = ""; state.searchQuery = ""; clearSearchBtn.classList.add("hidden"); setCategory("all", false); window.scrollTo({ top: 0, behavior: "smooth" }); });
+        document.getElementById("resetCategoryBtn").addEventListener("click", () => setCategory("all", false));
+        document.getElementById("emptyResetBtn").addEventListener("click", () => { searchInput.value = ""; state.searchQuery = ""; clearSearchBtn.classList.add("hidden"); setCategory("all", false); });
+        document.getElementById("flashShopAllBtn").addEventListener("click", () => setCategory("all", true));
+
+        const cartOverlay = document.getElementById("cartOverlay");
+        document.getElementById("openCartBtn").addEventListener("click", () => cartOverlay.classList.remove("hidden"));
+        document.getElementById("closeCartBtn").addEventListener("click", () => cartOverlay.classList.add("hidden"));
+        document.getElementById("cartBackdrop").addEventListener("click", () => cartOverlay.classList.add("hidden"));
+
+        document.getElementById("promoForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const code = document.getElementById("promoInput").value.trim().toUpperCase();
+          const msg = document.getElementById("promoMessage");
+          msg.classList.remove("hidden");
+          if (code === "ZENVO10") { state.promoApplied = true; msg.className = "text-xs text-emerald-600 font-semibold"; msg.textContent = "Promo code ZENVO10 applied (10% off)!"; }
+          else { state.promoApplied = false; msg.className = "text-xs text-rose-600"; msg.textContent = "Invalid code. Try ZENVO10 for 10% off."; }
+          renderCart();
+        });
+
+        document.getElementById("proceedCheckoutBtn").addEventListener("click", () => { cartOverlay.classList.add("hidden"); openUtilityModal("checkout"); });
+        document.getElementById("closeProductModalBtn").addEventListener("click", closeProductModal);
+        document.getElementById("productModalBackdrop").addEventListener("click", closeProductModal);
+        document.getElementById("modalQtyMinus").addEventListener("click", () => { if (state.modalQty > 1) { state.modalQty--; document.getElementById("modalQtyValue").textContent = state.modalQty; } });
+        document.getElementById("modalQtyPlus").addEventListener("click", () => { state.modalQty++; document.getElementById("modalQtyValue").textContent = state.modalQty; });
+        document.getElementById("modalAddToCartBtn").addEventListener("click", () => { addToCart(state.modalProductId, state.modalQty); closeProductModal(); });
+        document.getElementById("modalBuyNowBtn").addEventListener("click", () => { addToCart(state.modalProductId, state.modalQty); closeProductModal(); openUtilityModal("checkout"); });
+
+        document.querySelectorAll("[data-modal]").forEach(btn => btn.addEventListener("click", () => openUtilityModal(btn.dataset.modal)));
+        document.getElementById("closeUtilityModalBtn").addEventListener("click", closeUtilityModal);
+        document.getElementById("utilityModalBackdrop").addEventListener("click", closeUtilityModal);
+
+        refreshIcons();
+      } catch (err) {
+        console.error("Zenvo init error:", err);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
+git remote add origin https://github.com/buddima902/zenvo.git
+git branch -M main
+git push -u origin main
